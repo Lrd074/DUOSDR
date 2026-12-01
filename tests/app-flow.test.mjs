@@ -14,7 +14,7 @@ test("modo local permite entrar, responder três questões e salvar XP", async (
       title: "", body: { append() {} },
       getElementById(id) { return id === "app" ? app : values[id]; },
       addEventListener(type, fn) { listeners[type] = fn; },
-      createElement() { return { remove() {} }; }
+      createElement() { return { remove() {}, setAttribute() {} }; }
     },
     FormData: class { constructor(form) { this.form = form; } get(key) { return key === "message" ? this.form.message : null; } },
     navigator: {}, console, setTimeout, clearTimeout
@@ -24,7 +24,7 @@ test("modo local permite entrar, responder três questões e salvar XP", async (
   assert.match(app.innerHTML, /Aprenda\. Pratique\. Ganhe confiança/);
   const click = async (attrs) => listeners.click({ target: { closest: (selector) => attrs[selector] || null } });
   await click({ "[data-action]": { dataset: { action: "demo" } } });
-  assert.match(app.innerHTML, /Sua próxima conversa começa aqui/);
+  assert.match(app.innerHTML, /Seu progresso de hoje/);
   await click({ "[data-action]": { dataset: { action: "next" } } });
   assert.match(app.innerHTML, /Seu ponto de partida/);
   for (const answer of [1, 1, 1]) {
