@@ -1,0 +1,9 @@
+{
+  "name": "sdr-na-pratica",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bootstrap:owner": "node --experimental-strip-types scripts/bootstrap-owner.ts"
+  }
+}
+

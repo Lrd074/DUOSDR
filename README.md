@@ -39,24 +39,24 @@ O catálogo público pode ser regenerado após alterações nos títulos e objet
 
 A migration `20261201150000_administrative_rbac.sql` amplia a tabela existente `user_roles` para os papéis `STUDENT`, `ADMIN`, `DEV` e `OWNER`, sem criar uma tabela paralela. A inscrição pública sempre cria `STUDENT`; papéis e permissões não podem ser alterados diretamente pelo navegador. RPCs validam o ator no banco, e políticas RLS isolam permissões, configurações e registros administrativos.
 
-O primeiro `OWNER` não é criado pelo cadastro nem por uma RPC pública. Após aplicar a migration, uma pessoa que já tenha acesso confiável ao SQL Editor do projeto deve conferir a identidade e executar uma única vez, substituindo o e-mail pelo de uma conta verificada que controla:
+O primeiro `OWNER` deve usar a ferramenta local `scripts/bootstrap-owner.ts`; não há rota web nem RPC pública para esse provisionamento. Primeiro, crie uma conta pelo cadastro normal e confirme o e-mail. Em seguida, crie `.env.local` na raiz do projeto (o arquivo já está coberto pelo `.gitignore`) com a URL do projeto e uma chave administrativa:
 
-```sql
-do $$
-declare v_user uuid; v_matches integer; v_ids uuid[];
-begin
-  select count(*), array_agg(id) into v_matches, v_ids
-  from auth.users
-  where lower(email) = lower('owner@example.com')
-    and email_confirmed_at is not null;
-  if v_matches <> 1 then raise exception 'Expected exactly one verified owner account'; end if;
-  v_user := v_ids[1];
-  insert into public.user_roles(user_id, role) values (v_user, 'OWNER');
-end;
-$$;
+```dotenv
+SUPABASE_URL=https://SEU_PROJETO.supabase.co
+SUPABASE_SECRET_KEY=sb_secret_...
+# Alternativa para projetos com chave legada:
+# SUPABASE_SERVICE_ROLE_KEY=eyJ...
 ```
 
-Somente o `OWNER` pode atribuir/revogar papéis `ADMIN` ou `DEV`; a API não tem operação que conceda `OWNER`. `ADMIN` pode conceder `ai_training` e `module_access`. Uma exceção de módulo não cria progresso nem XP e continua exigindo as lições anteriores dentro daquele módulo. Concessões por e-mail ficam pendentes até o Supabase Auth confirmar o mesmo endereço e são então associadas ao `auth.users.id`.
+Execute com Node.js 22.6 ou superior:
+
+```powershell
+npm run bootstrap:owner -- --email SEU_EMAIL
+```
+
+O script só localiza uma conta existente pela API administrativa do Supabase Auth, exige e-mail confirmado e recusa se outra conta já for OWNER. Reexecutar para a mesma conta é um no-op seguro. O índice único no banco também impede dois OWNERs numa corrida. A atribuição gera registro de auditoria do tipo `system` por trigger do banco. O script não cria contas. Não compartilhe nem registre a chave, e nunca a coloque em `supabase-config.js`, no frontend ou no GitHub. Se houver outro OWNER ou dados inconsistentes, o comando para; recuperação requer revisão administrativa confiável e procedimento separado.
+
+Somente o `OWNER` pode atribuir/revogar papéis `ADMIN` ou `DEV`; operações comuns não concedem `OWNER`. `ADMIN` pode conceder `ai_training` e `module_access`. Uma exceção de módulo não cria progresso nem XP e continua exigindo as lições anteriores dentro daquele módulo. Concessões por e-mail ficam pendentes até o Supabase Auth confirmar o mesmo endereço e são então associadas ao `auth.users.id`.
 
 `admin_settings` aceita apenas chaves não secretas de controle de IA. Chaves de provedor devem ser configuradas como secrets de Supabase Edge Functions; nunca no frontend ou nessa tabela. A migration inclui concessão/revogação por RPC, gestão limitada de papel e configuração, trilha de auditoria de ações efetivamente executadas, e mantém `get_lesson_content` como `SECURITY INVOKER`.
 
@@ -82,9 +82,9 @@ Não há chamada à OpenAI nesta versão. As simulações são roteirizadas e co
 
 ## Verificações executadas
 
-- `node --test tests/*.test.mjs`: testes de estrutura/cobertura do conteúdo e fluxo de demonstração (login local, lição, três respostas e XP).
+- `node --test tests/*.test.mjs`: 35 testes automatizados, incluindo login/cadastro, bootstrap local do OWNER, RBAC, concessões pendentes, revogação e desbloqueio de módulos.
 - `node --check` nos arquivos JavaScript do app e scripts.
 - Contagem anterior no Supabase: 13 unidades, 39 lições, 117 exercícios, 6 fontes, 12 serviços e 12 cenários; RLS ligada nas 21 tabelas públicas. A lista curada de referências de aprendizagem é mantida no frontend em `content.js` e não altera o schema do Supabase.
-- Supabase Security Advisor: sem alertas. Os índices de chaves estrangeiras sinalizados pelo Performance Advisor foram adicionados.
+- Supabase Security Advisor: sem novos alertas introduzidos pelo RBAC; permanece o aviso de proteção contra senhas vazadas desativada no Supabase Auth. Os índices de chaves estrangeiras sinalizados pelo Performance Advisor foram adicionados.
 - O navegador Playwright não alcançou `localhost` por restrição de rede do ambiente e bloqueou `file://`; o fluxo visual completo em navegador real não foi verificado nesta sessão.
 
