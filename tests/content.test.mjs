@@ -30,7 +30,8 @@ test("recursos iniciais e conhecimento da Everest têm cobertura mínima", () =>
   assert.ok(content.templates.length >= 15);
   assert.ok(content.objections.length >= 30);
   assert.equal(content.scenarios.length, 12);
-  assert.equal(content.sources.length, 6);
+  assert.equal(content.sources.filter(source => source.type === "institucional").length, 6);
+  assert.ok(content.sources.length >= 25);
   assert.equal(content.services.length, 12);
   for (const service of content.services) {
     assert.ok(content.sources.some(source => source.url === service.source.url));
@@ -38,9 +39,25 @@ test("recursos iniciais e conhecimento da Everest têm cobertura mínima", () =>
   }
 });
 
-test("todos os dados institucionais apontam para o site oficial", () => {
+test("as referências têm metadados e são associadas às aulas", () => {
+  const ids = new Set(content.sources.map(source => source.id));
   for (const source of content.sources) {
+    assert.ok(source.title && source.author && source.url && source.subject && source.supports);
+    assert.match(source.checked, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(["oficial", "educacional", "especializada", "institucional"].includes(source.type));
+    assert.ok(source.reviewCycle.length > 10);
+  }
+  for (const unit of content.units) for (const lesson of unit.lessons) {
+    assert.ok(lesson.workUse.length > 20, `${lesson.title}: exemplo de uso no trabalho`);
+    assert.ok(lesson.sourceIds.length > 0, `${lesson.title}: referências associadas`);
+    for (const id of lesson.sourceIds) assert.ok(ids.has(id), `${lesson.title}: fonte ${id} inexistente`);
+  }
+});
+
+test("fontes institucionais da Everest são verificáveis no domínio oficial", () => {
+  const institutional = content.sources.filter(source => source.type === "institucional");
+  for (const source of institutional) {
     assert.ok(source.url.startsWith("https://everestcontabilidade.com/"));
-    assert.equal(source.checked, "2026-11-30");
+    assert.equal(source.checked, "2026-12-01");
   }
 });
