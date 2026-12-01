@@ -29,6 +29,10 @@ do $$ begin
   if private.has_admin_access() or private.has_role('DEV') then raise exception 'student gained privileged role'; end if;
   if has_table_privilege(current_user,'public.user_roles','UPDATE') or has_table_privilege(current_user,'public.user_roles','INSERT') then raise exception 'role table writable by student'; end if;
   if exists(select 1 from public.user_permissions where user_id <> auth.uid()) then raise exception 'student read another user permission'; end if;
+  begin
+    perform public.owner_set_role(auth.uid(),'OWNER');
+    raise exception 'student promoted self to OWNER';
+  exception when insufficient_privilege then null; end;
   if private.has_permission('dev_access') then raise exception 'student gained DEV area access'; end if;
   if private.module_unlocked((select id from public.modules order by sort_order offset 1 limit 1)) then raise exception 'later module opened without prerequisite'; end if;
 end $$;
@@ -97,6 +101,8 @@ end $$;
 select set_config('request.jwt.claims','{"sub":"f0000000-0000-4000-8000-000000000005","role":"authenticated"}',true);
 do $$ begin
   if not private.has_admin_access() or not private.has_permission('dev_access') then raise exception 'OWNER role did not persist for a fresh login'; end if;
+  perform public.owner_set_role('f0000000-0000-4000-8000-000000000004','ADMIN');
+  if not exists(select 1 from public.user_roles where user_id='f0000000-0000-4000-8000-000000000004' and role='ADMIN') then raise exception 'OWNER could not assign ADMIN'; end if;
 end $$;
 reset role;
 do $$ begin
