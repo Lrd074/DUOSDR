@@ -35,6 +35,33 @@ O projeto de desenvolvimento ligado a este trabalho é `DUOSDR` (`tevxfimliwgbdy
 
 O catálogo público pode ser regenerado após alterações nos títulos e objetivos. O comando escreve apenas `supabase/seed.sql`.
 
+### Autorização administrativa (Prompt 5A)
+
+A migration `20261201150000_administrative_rbac.sql` amplia a tabela existente `user_roles` para os papéis `STUDENT`, `ADMIN`, `DEV` e `OWNER`, sem criar uma tabela paralela. A inscrição pública sempre cria `STUDENT`; papéis e permissões não podem ser alterados diretamente pelo navegador. RPCs validam o ator no banco, e políticas RLS isolam permissões, configurações e registros administrativos.
+
+O primeiro `OWNER` não é criado pelo cadastro nem por uma RPC pública. Após aplicar a migration, uma pessoa que já tenha acesso confiável ao SQL Editor do projeto deve conferir a identidade e executar uma única vez, substituindo o e-mail pelo de uma conta verificada que controla:
+
+```sql
+do $$
+declare v_user uuid; v_matches integer; v_ids uuid[];
+begin
+  select count(*), array_agg(id) into v_matches, v_ids
+  from auth.users
+  where lower(email) = lower('owner@example.com')
+    and email_confirmed_at is not null;
+  if v_matches <> 1 then raise exception 'Expected exactly one verified owner account'; end if;
+  v_user := v_ids[1];
+  insert into public.user_roles(user_id, role) values (v_user, 'OWNER');
+end;
+$$;
+```
+
+Somente o `OWNER` pode atribuir/revogar papéis `ADMIN` ou `DEV`; a API não tem operação que conceda `OWNER`. `ADMIN` pode conceder `ai_training` e `module_access`. Uma exceção de módulo não cria progresso nem XP e continua exigindo as lições anteriores dentro daquele módulo. Concessões por e-mail ficam pendentes até o Supabase Auth confirmar o mesmo endereço e são então associadas ao `auth.users.id`.
+
+`admin_settings` aceita apenas chaves não secretas de controle de IA. Chaves de provedor devem ser configuradas como secrets de Supabase Edge Functions; nunca no frontend ou nessa tabela. A migration inclui concessão/revogação por RPC, gestão limitada de papel e configuração, trilha de auditoria de ações efetivamente executadas, e mantém `get_lesson_content` como `SECURITY INVOKER`.
+
+Os cenários de banco estão em `supabase/tests/admin_rbac.sql`; o teste abre uma transação com contas fictícias e termina em `ROLLBACK`.
+
 ## Conhecimento institucional e fontes
 
 As 13 unidades agora apresentam cada aula em três níveis (entender, aplicar e utilizar no trabalho) e exibem uma seção **Fontes e referências** com instituição/autor, URL, assunto, publicação/atualização, data de consulta, tipo, afirmações apoiadas e ciclo sugerido de revisão. A curadoria atual registra 28 fontes oficiais, educacionais, especializadas e institucionais, consultadas em `2026-12-01`. A aplicação sinaliza referências com revisão vencida conforme a data de consulta e o ciclo definido para cada tipo.
@@ -60,3 +87,4 @@ Não há chamada à OpenAI nesta versão. As simulações são roteirizadas e co
 - Contagem anterior no Supabase: 13 unidades, 39 lições, 117 exercícios, 6 fontes, 12 serviços e 12 cenários; RLS ligada nas 21 tabelas públicas. A lista curada de referências de aprendizagem é mantida no frontend em `content.js` e não altera o schema do Supabase.
 - Supabase Security Advisor: sem alertas. Os índices de chaves estrangeiras sinalizados pelo Performance Advisor foram adicionados.
 - O navegador Playwright não alcançou `localhost` por restrição de rede do ambiente e bloqueou `file://`; o fluxo visual completo em navegador real não foi verificado nesta sessão.
+
