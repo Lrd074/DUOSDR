@@ -1,0 +1,15 @@
+# Local secrets and dependencies
+.env
+.env.*
+!.env.example
+node_modules/
+
+# Local workspace and browser/test artifacts
+work/
+outputs/
+.playwright-mcp/
+.next/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
