@@ -4,6 +4,7 @@ import fs from "node:fs";
 
 const migration = fs.readFileSync(new URL("../supabase/migrations/20261201150000_administrative_rbac.sql", import.meta.url), "utf8");
 const hardening = fs.readFileSync(new URL("../supabase/migrations/20261201152000_harden_admin_rpc_exposure.sql", import.meta.url), "utf8");
+const aiAudit = fs.readFileSync(new URL("../supabase/migrations/20261201153000_audit_ai_configuration.sql", import.meta.url), "utf8");
 const integration = fs.readFileSync(new URL("../supabase/tests/admin_rbac.sql", import.meta.url), "utf8");
 const readme = fs.readFileSync(new URL("../README.md", import.meta.url), "utf8");
 
@@ -26,6 +27,8 @@ test("permissões e concessões usam RLS e associações verificadas do Supabase
   assert.match(hardening, /alter function public\.admin_grant_access[\s\S]*set schema private/i);
   assert.match(hardening, /create function public\.admin_grant_access[\s\S]*security invoker/i);
   assert.match(hardening, /administrators read access grants/);
+  assert.match(aiAudit, /'ai\.config_changed'/);
+  assert.doesNotMatch(aiAudit, /p_value\s*\)\s*\);\s*$/);
 });
 
 test("módulo excepcional não ignora sequência das lições e o XP valida a mesma autorização", () => {

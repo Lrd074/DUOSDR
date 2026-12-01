@@ -67,6 +67,7 @@ do $$ begin
     raise exception 'developer promoted a user to OWNER';
   exception when insufficient_privilege then null; end;
   if private.has_permission('ai_training') then raise exception 'expired permission still authorizes'; end if;
+  perform public.dev_set_admin_setting('ai.enabled','false'::jsonb);
 end $$;
 
 select set_config('request.jwt.claims','{"sub":"f0000000-0000-4000-8000-000000000002","role":"authenticated"}',true);
@@ -77,6 +78,10 @@ end $$;
 select set_config('request.jwt.claims','{"sub":"f0000000-0000-4000-8000-000000000003","role":"authenticated"}',true);
 do $$ begin
   if private.has_permission('ai_training') then raise exception 'revoked grant still authorizes'; end if;
+end $$;
+reset role;
+do $$ begin
+  if not exists(select 1 from public.admin_audit_logs where actor_user_id='f0000000-0000-4000-8000-000000000003' and action='ai.config_changed' and resource_id='ai.enabled') then raise exception 'AI setting change missing sanitized audit'; end if;
 end $$;
 
 rollback;
