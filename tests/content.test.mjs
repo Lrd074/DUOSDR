@@ -49,6 +49,8 @@ test("as referências têm metadados e são associadas às aulas", () => {
 
 test("migração protege o conteúdo e valida os pré-requisitos no banco", () => {
   const sql = fs.readFileSync(new URL("../supabase/migrations/20261201133200_secure_locked_lesson_content.sql", import.meta.url), "utf8");
+  const hardenedSql = fs.readFileSync(new URL("../supabase/migrations/20261201140000_invoker_lesson_content.sql", import.meta.url), "utf8");
+  const styles = fs.readFileSync(new URL("../app.css", import.meta.url), "utf8");
   assert.match(sql, /private\.lesson_content/);
   assert.match(sql, /private\.exercise_content/);
   assert.match(sql, /grant select \(id, module_id, sort_order, title\) on public\.lessons to anon, authenticated/i);
@@ -56,6 +58,19 @@ test("migração protege o conteúdo e valida os pré-requisitos no banco", () =
   assert.match(sql, /function public\.get_lesson_content/);
   assert.match(sql, /grant execute on function public\.get_lesson_content\(text\) to authenticated/i);
   assert.match(sql, /lesson prerequisite incomplete/);
+  assert.match(hardenedSql, /security invoker/i);
+  assert.doesNotMatch(hardenedSql, /security definer/i);
+  assert.match(hardenedSql, /create policy "exercise content read unlocked"/i);
+  assert.match(styles, /@media\(max-width:640px\).*unit-objective/);
+  assert.match(styles, /locked-activity-button/);
+});
+
+test("seed público e servidor local não entregam arquivos SQL do backend", () => {
+  const seed = fs.readFileSync(new URL("../supabase/seed.sql", import.meta.url), "utf8");
+  const server = fs.readFileSync(new URL("../scripts/serve.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(seed, /insert into public\.exercises/i);
+  assert.doesNotMatch(seed, /No trabalho:|O que fazer ao errar uma questão/);
+  assert.match(server, /pathname\.startsWith\("\/supabase\/"\)/);
 });
 
 test("fontes institucionais da Everest são verificáveis no domínio oficial", () => {

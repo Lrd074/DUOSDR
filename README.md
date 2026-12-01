@@ -27,7 +27,7 @@ Abra `http://localhost:4173`. O modo local grava perfil e progresso no armazenam
 
 O projeto de desenvolvimento ligado a este trabalho é `DUOSDR` (`tevxfimliwgbdygodwhu`). As migrations e o catálogo público estão em `supabase/`.
 
-1. As três migrations anteriores e o catálogo completo já foram aplicados ao projeto DUOSDR. A nova migration `20261201133200_secure_locked_lesson_content.sql` copia o conteúdo integral para o schema privado e restringe a API pública.
+1. As três migrations anteriores e o catálogo completo já foram aplicados ao projeto DUOSDR. As migrations `20261201133200_secure_locked_lesson_content.sql` e `20261201140000_invoker_lesson_content.sql` movem o conteúdo para o schema privado, restringem a API pública e validam a liberação com RLS e uma função `SECURITY INVOKER`.
 2. `node scripts/build-seed.mjs` gera somente títulos, objetivos e demais dados públicos. Não inclui explicações, perguntas, alternativas ou gabaritos. Uma nova instalação precisa de uma cópia segura do banco para provisionar esses corpos de lição.
 3. `supabase-config.js` já aponta para o projeto DUOSDR com chave **publishable**. Para usar outro projeto, substitua esses dois valores em Project Settings → API.
 4. Nunca use chave `service_role` ou `secret` no navegador. A RLS precisa permanecer ativa.
