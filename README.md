@@ -27,9 +27,9 @@ Abra `http://localhost:4173`. O modo local grava perfil e progresso no armazenam
 
 O projeto de desenvolvimento ligado a este trabalho é `DUOSDR` (`tevxfimliwgbdygodwhu`). A migration e o seed reproduzível estão em `supabase/`.
 
-1. Aplique `supabase/migrations/20261130000000_sdr_na_pratica.sql` e depois `supabase/migrations/20261130001000_private_answer_keys_and_indexes.sql`, nesta ordem.
+1. Aplique as migrations em ordem: `20261130000000_sdr_na_pratica.sql`, `20261130001000_private_answer_keys_and_indexes.sql` e `20261130002000_persist_gamification.sql`.
 2. Gere/aplique o seed com `node scripts/build-seed.mjs` e execute `supabase/seed.sql` no SQL Editor. O seed usa o schema `private` para manter gabaritos fora da API pública.
-3. Em Project Settings → API, copie a Project URL e a chave **publishable** para `supabase-config.js`.
+3. `supabase-config.js` já aponta para o projeto DUOSDR com chave **publishable**. Para usar outro projeto, substitua esses dois valores em Project Settings → API.
 4. Nunca use chave `service_role` ou `secret` no navegador. A RLS precisa permanecer ativa.
 5. Configure autenticação por e-mail no Supabase e ajuste a URL de redirecionamento para o endereço da aplicação.
 
@@ -58,4 +58,3 @@ Não há chamada à OpenAI nesta versão. As simulações são roteirizadas e co
 - Contagem no Supabase: 13 unidades, 39 lições, 117 exercícios, 6 fontes, 12 serviços e 12 cenários; RLS ligada nas 21 tabelas públicas.
 - Supabase Security Advisor: sem alertas. Os índices de chaves estrangeiras sinalizados pelo Performance Advisor foram adicionados.
 - O navegador Playwright não alcançou `localhost` por restrição de rede do ambiente e bloqueou `file://`; o fluxo visual completo em navegador real não foi verificado nesta sessão.
-
