@@ -82,6 +82,7 @@ a{color:var(--purple-deep)}
 .journey-card.completed{border-color:#c8e5d0;background:linear-gradient(105deg,#fff 74%,#f1faf2)}
 .journey-card.locked{background:#fbfafc;border-style:dashed;box-shadow:none}
 .journey-card.locked,.lesson-unit-card.locked{opacity:1}
+.journey-card .locked-button,.lesson-unit-card .locked-button{opacity:1}
 .journey-marker{position:relative;height:100%;display:flex;justify-content:center;align-items:flex-start}
 .unit-icon{width:46px;height:46px;border-radius:16px;background:var(--lavender);color:var(--purple-deep);display:grid;place-items:center;font-size:23px;font-weight:800}
 .journey-card.completed .unit-icon{background:var(--green-soft);color:#225a3d}
