@@ -25,15 +25,15 @@ Abra `http://localhost:4173`. O modo local grava perfil e progresso no armazenam
 
 ## Supabase
 
-O projeto de desenvolvimento ligado a este trabalho é `DUOSDR` (`tevxfimliwgbdygodwhu`). A migration e o seed reproduzível estão em `supabase/`.
+O projeto de desenvolvimento ligado a este trabalho é `DUOSDR` (`tevxfimliwgbdygodwhu`). As migrations e o catálogo público estão em `supabase/`.
 
-1. Aplique as migrations em ordem: `20261130000000_sdr_na_pratica.sql`, `20261130001000_private_answer_keys_and_indexes.sql` e `20261130002000_persist_gamification.sql`.
-2. Gere/aplique o seed com `node scripts/build-seed.mjs` e execute `supabase/seed.sql` no SQL Editor. O seed usa o schema `private` para manter gabaritos fora da API pública.
+1. As três migrations anteriores e o catálogo completo já foram aplicados ao projeto DUOSDR. A nova migration `20261201133200_secure_locked_lesson_content.sql` copia o conteúdo integral para o schema privado e restringe a API pública.
+2. `node scripts/build-seed.mjs` gera somente títulos, objetivos e demais dados públicos. Não inclui explicações, perguntas, alternativas ou gabaritos. Uma nova instalação precisa de uma cópia segura do banco para provisionar esses corpos de lição.
 3. `supabase-config.js` já aponta para o projeto DUOSDR com chave **publishable**. Para usar outro projeto, substitua esses dois valores em Project Settings → API.
 4. Nunca use chave `service_role` ou `secret` no navegador. A RLS precisa permanecer ativa.
 5. Configure autenticação por e-mail no Supabase e ajuste a URL de redirecionamento para o endereço da aplicação.
 
-O seed pode ser regenerado após alterações no conteúdo. O comando escreve apenas `supabase/seed.sql`.
+O catálogo público pode ser regenerado após alterações nos títulos e objetivos. O comando escreve apenas `supabase/seed.sql`.
 
 ## Conhecimento institucional e fontes
 
@@ -47,7 +47,7 @@ Não há chamada à OpenAI nesta versão. As simulações são roteirizadas e co
 
 ## Segurança e limitações conhecidas
 
-- No modo local, dados ficam apenas neste navegador e não são autenticação segura nem sincronização entre dispositivos.
+- No modo local, dados ficam apenas neste navegador e não são autenticação segura nem sincronização entre dispositivos. Lições e XP exigem uma sessão Supabase; o modo local não libera atividades.
 - No modo Supabase, progresso e tentativas são isolados por `auth.uid()`. As respostas corretas vêm do banco, e o XP é fixo no trigger do banco; o cliente não pode escolher a quantidade.
 - O feedback do simulador é heurístico e local, não avaliação de IA ou de desempenho profissional.
 - A Central Everest precisa de revisão interna antes de ser usada como material aprovado de vendas. A data indica a conferência das páginas, não uma garantia de que elas não mudaram depois.

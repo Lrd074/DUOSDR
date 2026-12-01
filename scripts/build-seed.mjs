@@ -7,9 +7,8 @@ const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(root, "content.js"), "utf8"), context, { filename: "content.js" });
 const data = context.window.SDR_CONTENT;
 const q = value => `'${String(value).replaceAll("'", "''")}'`;
-const json = value => `${q(JSON.stringify(value))}::jsonb`;
 const lines = [
-  "-- Conteúdo inicial do SDR na Prática. Exemplos ficcionais; sem dados de clientes.",
+  "-- Catálogo público do SDR na Prática. Conteúdo de lições e exercícios não é incluído neste seed.",
   `insert into public.courses(id,title,description,published) values('sdr-pratica-v1','SDR na Prática','Trilha inicial independente para formação de SDRs no setor contábil.',true) on conflict(id) do update set title=excluded.title,description=excluded.description,published=excluded.published;`
 ];
 data.units.forEach((unit, ui) => {
@@ -17,11 +16,7 @@ data.units.forEach((unit, ui) => {
   lines.push(`insert into public.modules(id,course_id,sort_order,title,goal) values(${q(moduleId)},'sdr-pratica-v1',${ui},${q(unit.title)},${q(unit.goal)}) on conflict(id) do update set title=excluded.title,goal=excluded.goal;`);
   unit.lessons.forEach((lesson, li) => {
     const lessonId = `${moduleId}-l${String(li).padStart(2, "0")}`;
-    lines.push(`insert into public.lessons(id,module_id,sort_order,title,explanation,example) values(${q(lessonId)},${q(moduleId)},${li},${q(lesson.title)},${q(lesson.explain)},${q(lesson.example)}) on conflict(id) do update set title=excluded.title,explanation=excluded.explanation,example=excluded.example;`);
-    lesson.questions.forEach((exercise, qi) => {
-      lines.push(`insert into public.exercises(id,lesson_id,sort_order,prompt,choices,explanation) values(${q(`${lessonId}-q${qi}`)},${q(lessonId)},${qi},${q(exercise.prompt)},${json(exercise.choices)},${q(exercise.why)}) on conflict(id) do update set prompt=excluded.prompt,choices=excluded.choices,explanation=excluded.explanation;`);
-      lines.push(`insert into private.exercise_answer_keys(exercise_id,correct_index) values(${q(`${lessonId}-q${qi}`)},${exercise.answer}) on conflict(exercise_id) do update set correct_index=excluded.correct_index;`);
-    });
+    lines.push(`insert into public.lessons(id,module_id,sort_order,title,explanation,example) values(${q(lessonId)},${q(moduleId)},${li},${q(lesson.title)},'', '') on conflict(id) do update set title=excluded.title;`);
   });
 });
 data.sources.forEach((source, i) => {
@@ -39,4 +34,4 @@ data.scenarios.forEach((scenario, i) => {
 });
 const out = path.join(root, "supabase", "seed.sql");
 fs.writeFileSync(out, `${lines.join("\n\n")}\n`, "utf8");
-console.log(`Generated ${out} with ${data.units.length} units, ${data.units.reduce((n,u)=>n+u.lessons.length,0)} lessons and ${data.units.reduce((n,u)=>n+u.lessons.reduce((m,l)=>m+l.questions.length,0),0)} exercises.`);
+console.log(`Generated ${out} with ${data.units.length} units, ${data.units.reduce((n,u)=>n+u.lessons.length,0)} public lesson headings and no lesson or exercise bodies.`);

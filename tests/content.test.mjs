@@ -7,22 +7,19 @@ const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(new URL("../content.js", import.meta.url), "utf8"), context);
 const content = context.window.SDR_CONTENT;
 
-test("currículo tem 13 unidades, 39 lições e 117 exercícios", () => {
+test("catálogo público mantém as 13 unidades e os 39 títulos de atividade", () => {
   assert.equal(content.units.length, 13);
   assert.equal(content.units.reduce((n, u) => n + u.lessons.length, 0), 39);
-  assert.equal(content.units.reduce((n, u) => n + u.lessons.reduce((m, l) => m + l.questions.length, 0), 0), 117);
+  for (const unit of content.units) for (const lesson of unit.lessons) assert.ok(lesson.title);
 });
 
-test("cada exercício tem alternativas, resposta válida e explicação", () => {
+test("conteúdo completo das lições não é enviado no catálogo público", () => {
   for (const unit of content.units) for (const lesson of unit.lessons) {
-    assert.equal(lesson.questions.length, 3, `${unit.title}: ${lesson.title}`);
-    assert.equal(new Set(lesson.questions.map(q => q.prompt)).size, 3);
-    for (const q of lesson.questions) {
-      assert.ok(q.choices.length >= 2);
-      assert.ok(q.answer >= 0 && q.answer < q.choices.length);
-      assert.ok(q.why.length > 20);
-    }
+    assert.deepEqual(Object.keys(lesson), ["title"]);
   }
+  const publicBundle = JSON.stringify(content.units);
+  assert.doesNotMatch(publicBundle, /questions|choices|correct_index|workUse|sourceIds|explain|example/i);
+  assert.doesNotMatch(publicBundle, /O que fazer ao errar uma questão/);
 });
 
 test("recursos iniciais e conhecimento da Everest têm cobertura mínima", () => {
@@ -47,11 +44,18 @@ test("as referências têm metadados e são associadas às aulas", () => {
     assert.ok(["oficial", "educacional", "especializada", "institucional"].includes(source.type));
     assert.ok(source.reviewCycle.length > 10);
   }
-  for (const unit of content.units) for (const lesson of unit.lessons) {
-    assert.ok(lesson.workUse.length > 20, `${lesson.title}: exemplo de uso no trabalho`);
-    assert.ok(lesson.sourceIds.length > 0, `${lesson.title}: referências associadas`);
-    for (const id of lesson.sourceIds) assert.ok(ids.has(id), `${lesson.title}: fonte ${id} inexistente`);
-  }
+  assert.ok(ids.size >= 25, "fontes continuam disponíveis para as telas de aprendizagem");
+});
+
+test("migração protege o conteúdo e valida os pré-requisitos no banco", () => {
+  const sql = fs.readFileSync(new URL("../supabase/migrations/20261201133200_secure_locked_lesson_content.sql", import.meta.url), "utf8");
+  assert.match(sql, /private\.lesson_content/);
+  assert.match(sql, /private\.exercise_content/);
+  assert.match(sql, /grant select \(id, module_id, sort_order, title\) on public\.lessons to anon, authenticated/i);
+  assert.match(sql, /revoke all on table public\.exercises from public, anon, authenticated/i);
+  assert.match(sql, /function public\.get_lesson_content/);
+  assert.match(sql, /grant execute on function public\.get_lesson_content\(text\) to authenticated/i);
+  assert.match(sql, /lesson prerequisite incomplete/);
 });
 
 test("fontes institucionais da Everest são verificáveis no domínio oficial", () => {

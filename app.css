@@ -164,3 +164,16 @@ a{color:var(--purple-deep)}
 .auth-layout :is(button,a,input):focus-visible{outline:3px solid #f2bb44;outline-offset:3px}
 @media(max-width:760px){.auth-layout.login{min-height:100vh;grid-template-columns:minmax(0,1fr);gap:12px;padding:20px 16px 32px;align-content:start}.auth-layout .login-intro{max-width:560px;margin:auto;width:100%}.auth-layout .login-illustration{min-height:90px;margin:0;justify-content:flex-start}.auth-layout .login-illustration .mascot{width:90px;height:90px}.auth-layout .login-copy h1{font-size:clamp(26px,8vw,34px);margin-top:3px}.auth-layout .login-copy>p{font-size:13px}.auth-layout .login-points{display:none}.auth-layout .login-card{justify-self:center;width:min(100%,520px);padding:22px;border-radius:22px}.auth-layout .login-card-heading h2{font-size:21px}.auth-form .field{margin:12px 0}.auth-submit{min-height:50px}}
 @media(max-width:400px){.auth-layout.login{padding:16px 13px 24px;gap:8px}.auth-layout .login-illustration{min-height:76px}.auth-layout .login-illustration .mascot{width:76px;height:76px}.auth-layout .login-copy>p{font-size:12px}.auth-layout .login-card{padding:19px}.auth-form .login-secondary-actions{gap:10px}.auth-form .login-secondary-actions a{line-height:1.4}}
+/* Unidades bloqueadas podem ser exploradas; somente as atividades ficam indisponíveis. */
+.locked-preview-button{background:#eef0f1;border-color:#d6dadd;color:#4c5a61;box-shadow:none}
+.locked-preview-button:hover{background:#e4e8eb;color:#33434a}
+.unit-objective{display:flex;align-items:center;gap:12px;margin:16px 0;padding:18px 22px}
+.unit-objective p{margin:0;flex:1;line-height:1.55;color:var(--ink)}
+.unit-objective .card-kicker{white-space:nowrap}
+.lesson-unit-card.locked-activity{background:#f6f7f7;border-color:#e2e5e6;box-shadow:none}
+.locked-activity .lesson-index{background:#e7eaec;color:#5e6970}
+.locked-activity .unit-number,.locked-activity .unit-status,.locked-activity .unit-content h3{color:#68747a}
+.locked-activity-button{background:#eceff1;border:1px solid #d8dde0;color:#536168;box-shadow:none;cursor:pointer}
+.locked-activity-button:hover{background:#e1e6e8;color:#39484f}
+.locked-prerequisite{grid-column:2/-1;margin:-4px 0 0;color:#5e6970;font-size:12px;line-height:1.45}
+@media(max-width:640px){.unit-objective{align-items:flex-start;flex-direction:column;gap:6px;padding:15px}.locked-prerequisite{grid-column:1/-1}.lesson-unit-card .unit-action{grid-column:2}}

@@ -166,5 +166,5 @@ test("sessão válida é restaurada e sessão expirada renova pelo refresh token
   const saved = JSON.parse(h.localStorage.get("sdr-na-pratica-v1"));
   assert.equal(saved.session.access_token, "new-access");
   assert.equal(saved.xp, 75);
-  assert.equal(saved.done["u00-l00"], true);
+  assert.equal(saved.done["u00-l00"], true, "o identificador de progresso original é preservado");
 });

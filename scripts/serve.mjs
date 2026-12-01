@@ -9,6 +9,7 @@ const port = Number(process.env.PORT) || 4173;
 const appRoutes = new Set(["/login", "/cadastro", "/recuperar-senha", "/redefinir-senha"]);
 http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+  if (pathname === "/supabase" || pathname.startsWith("/supabase/")) { res.writeHead(404).end("Not found"); return; }
   const target = path.resolve(root, `.${pathname}`);
   if (target !== root && !target.startsWith(root + path.sep)) { res.writeHead(403).end("Forbidden"); return; }
   const route = pathname.replace(/\/$/, "") || "/";
