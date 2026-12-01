@@ -47,8 +47,9 @@ test("testes de integração cobrem STUDENT, ADMIN, DEV, concessão pendente e r
 });
 
 test("bootstrap do OWNER é documentado fora do cadastro e da API pública", () => {
-  assert.match(readme, /primeiro `OWNER` não é criado pelo cadastro nem por uma RPC pública/i);
-  assert.match(readme, /email_confirmed_at is not null/);
+  assert.match(readme, /primeiro `OWNER` deve usar a ferramenta local `scripts\/bootstrap-owner\.ts`/i);
+  assert.match(readme, /npm run bootstrap:owner/);
+  assert.match(readme, /exige e-mail confirmado/i);
   assert.match(migration, /v_role not in \('STUDENT','ADMIN','DEV'\)/);
 });
 
