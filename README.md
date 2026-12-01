@@ -37,7 +37,9 @@ O seed pode ser regenerado após alterações no conteúdo. O comando escreve ap
 
 ## Conhecimento institucional e fontes
 
-As seis páginas institucionais usadas estão registradas em `content.js`, com links e data de conferência `2026-11-30`. Informação sem confirmação de preço, prazo, condição, resultado ou escopo deve ser escalada à equipe responsável. As páginas oficiais têm conteúdo promocional; o curso não transforma alegações gerais em garantias comerciais.
+As 13 unidades agora apresentam cada aula em três níveis (entender, aplicar e utilizar no trabalho) e exibem uma seção **Fontes e referências** com instituição/autor, URL, assunto, publicação/atualização, data de consulta, tipo, afirmações apoiadas e ciclo sugerido de revisão. A curadoria atual registra 28 fontes oficiais, educacionais, especializadas e institucionais, consultadas em `2026-12-01`.
+
+As regras tributárias, trabalhistas, contábeis e de privacidade têm revisão sugerida a cada 90 dias e antes de orientar alguém; as fontes institucionais da Everest, a cada 90 dias e antes de apresentar um serviço; materiais comerciais, anualmente ou quando a metodologia mudar. Essa cadência é uma rotina editorial, não garantia de atualização automática. Para legislação, consultar a fonte oficial vigente. Se algo da Everest não estiver confirmado institucionalmente, usar: “Informação não confirmada nas fontes institucionais disponíveis. Consultar a gestão da Everest.” Nenhum texto promocional foi tratado como garantia de preço, elegibilidade, prazo, escopo ou resultado.
 
 ## Configuração opcional de IA
 
@@ -55,6 +57,6 @@ Não há chamada à OpenAI nesta versão. As simulações são roteirizadas e co
 
 - `node --test tests/*.test.mjs`: testes de estrutura/cobertura do conteúdo e fluxo de demonstração (login local, lição, três respostas e XP).
 - `node --check` nos arquivos JavaScript do app e scripts.
-- Contagem no Supabase: 13 unidades, 39 lições, 117 exercícios, 6 fontes, 12 serviços e 12 cenários; RLS ligada nas 21 tabelas públicas.
+- Contagem anterior no Supabase: 13 unidades, 39 lições, 117 exercícios, 6 fontes, 12 serviços e 12 cenários; RLS ligada nas 21 tabelas públicas. A lista curada de referências de aprendizagem é mantida no frontend em `content.js` e não altera o schema do Supabase.
 - Supabase Security Advisor: sem alertas. Os índices de chaves estrangeiras sinalizados pelo Performance Advisor foram adicionados.
 - O navegador Playwright não alcançou `localhost` por restrição de rede do ambiente e bloqueou `file://`; o fluxo visual completo em navegador real não foi verificado nesta sessão.
