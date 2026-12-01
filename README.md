@@ -37,7 +37,7 @@ O seed pode ser regenerado após alterações no conteúdo. O comando escreve ap
 
 ## Conhecimento institucional e fontes
 
-As 13 unidades agora apresentam cada aula em três níveis (entender, aplicar e utilizar no trabalho) e exibem uma seção **Fontes e referências** com instituição/autor, URL, assunto, publicação/atualização, data de consulta, tipo, afirmações apoiadas e ciclo sugerido de revisão. A curadoria atual registra 28 fontes oficiais, educacionais, especializadas e institucionais, consultadas em `2026-12-01`.
+As 13 unidades agora apresentam cada aula em três níveis (entender, aplicar e utilizar no trabalho) e exibem uma seção **Fontes e referências** com instituição/autor, URL, assunto, publicação/atualização, data de consulta, tipo, afirmações apoiadas e ciclo sugerido de revisão. A curadoria atual registra 28 fontes oficiais, educacionais, especializadas e institucionais, consultadas em `2026-12-01`. A aplicação sinaliza referências com revisão vencida conforme a data de consulta e o ciclo definido para cada tipo.
 
 As regras tributárias, trabalhistas, contábeis e de privacidade têm revisão sugerida a cada 90 dias e antes de orientar alguém; as fontes institucionais da Everest, a cada 90 dias e antes de apresentar um serviço; materiais comerciais, anualmente ou quando a metodologia mudar. Essa cadência é uma rotina editorial, não garantia de atualização automática. Para legislação, consultar a fonte oficial vigente. Se algo da Everest não estiver confirmado institucionalmente, usar: “Informação não confirmada nas fontes institucionais disponíveis. Consultar a gestão da Everest.” Nenhum texto promocional foi tratado como garantia de preço, elegibilidade, prazo, escopo ou resultado.
 
